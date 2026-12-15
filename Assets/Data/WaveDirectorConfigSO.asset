@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 539ace02969a78e4bb27d5dd2cc8e254, type: 3}
+  m_Name: WaveDirectorConfigSO
+  m_EditorClassIdentifier: LastSpark.Runtime::LastSpark.Feature.WaveAi.WaveDirectorConfigSO
+  baseSpawnInterval: 1.40
+  spawnAccelRate: 0.25
+  minSpawnInterval: 0.22
+  bossSpawnDampener: 2.5
+  hpGrowthPerMinute: 0.24
+  spawnRingMinRadius: 17.5
+  spawnRingMaxRadius: 19.5
+  minSafeSpawnDistance: 12
+  arenaMargin: 1
+  runTargetDurationSeconds: 480
+  openerTimeSeconds: 2
+  elite1TimeSeconds: 90
+  elite2TimeSeconds: 180
+  elite3TimeSeconds: 300
+  pumpkinGhoulStartSeconds: 210
+  batConfig: {fileID: 11400000, guid: 97671672bf43f684e82d92a2663bc896, type: 2}
+  skeletonConfig: {fileID: 11400000, guid: aef82469d06f1ba47bca2962181ca4a7, type: 2}
+  pumpkinGhoulConfig: {fileID: 11400000, guid: 29d5b48e9743bfb4fb6772b9c04ff3a6, type: 2}
+  eliteConfig: {fileID: 11400000, guid: 06ef21f6c0e8432479c358fc0f44a0b1, type: 2}
+  bossConfig: {fileID: 11400000, guid: 59133598461b6764bb4b372f7b346875, type: 2}
+  shadowOrbSprite: {fileID: 21300000, guid: f8607bd28ab11ef4d9d733855ebee164, type: 3}
+  shadowOrbMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}

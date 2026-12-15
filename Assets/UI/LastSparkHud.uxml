@@ -1,0 +1,196 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Style src="project://database/Assets/UI/LastSparkHud.uss" />
+    <ui:VisualElement name="root-viewport" picking-mode="Ignore" class="root-viewport">
+        <ui:VisualElement name="safe-frame-16x9" picking-mode="Ignore" class="safe-frame">
+            <!-- Combat HUD (>88% open center arena; top ~11% edge band) -->
+            <ui:VisualElement name="hud-combat" picking-mode="Ignore" class="hud-combat">
+                <ui:VisualElement name="low-hp-vignette" picking-mode="Ignore" class="low-hp-vignette">
+                    <ui:VisualElement name="low-hp-vignette-inner" picking-mode="Ignore" class="low-hp-vignette-inner" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="xp-strip" class="xp-strip">
+                    <ui:VisualElement name="xp-bar" class="xp-bar">
+                        <ui:VisualElement name="xp-bar-fill" class="xp-bar-fill" />
+                    </ui:VisualElement>
+                    <ui:Label name="xp-level-label" text="LV 1" class="xp-level-label" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="hud-top-row" class="hud-top-row">
+                    <!-- Top-Left: HP + 30% Surge Notch + Surge Badge + 4x2 Grid -->
+                    <ui:VisualElement name="hud-top-left" class="hud-top-left">
+                        <ui:VisualElement name="hp-shield-frame" class="hp-shield-frame">
+                            <ui:VisualElement name="hp-bar" class="hp-bar">
+                                <ui:VisualElement name="hp-bar-fill" class="hp-bar-fill" />
+                                <ui:VisualElement name="hp-30-notch" class="hp-30-notch" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="hp-cracked-heart" class="hp-cracked-heart" />
+                            <ui:Label name="hp-label" text="100/100" class="hp-label" />
+                        </ui:VisualElement>
+
+                        <ui:VisualElement name="surge-badge" class="surge-badge surge--ready">
+                            <ui:VisualElement name="surge-badge-icon" class="surge-badge-icon" />
+                            <ui:VisualElement name="surge-bar-track" class="surge-bar-track">
+                                <ui:VisualElement name="surge-cooldown-fill" class="surge-cooldown-fill" />
+                                <ui:Label name="surge-badge-label" text="READY" class="surge-badge-label" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <ui:VisualElement name="loadout-grid" class="loadout-grid">
+                            <ui:VisualElement name="weapon-slots" class="loadout-row">
+                                <ui:VisualElement name="weapon-slot-0" class="loadout-slot"><ui:Label name="weapon-slot-label-0" text="" class="slot-label" /><ui:VisualElement class="slot-pips-row"><ui:VisualElement name="weapon-slot-pip-0-0" class="slot-pip" /><ui:VisualElement name="weapon-slot-pip-0-1" class="slot-pip" /><ui:VisualElement name="weapon-slot-pip-0-2" class="slot-pip" /></ui:VisualElement></ui:VisualElement>
+                                <ui:VisualElement name="weapon-slot-1" class="loadout-slot"><ui:Label name="weapon-slot-label-1" text="" class="slot-label" /><ui:VisualElement class="slot-pips-row"><ui:VisualElement name="weapon-slot-pip-1-0" class="slot-pip" /><ui:VisualElement name="weapon-slot-pip-1-1" class="slot-pip" /><ui:VisualElement name="weapon-slot-pip-1-2" class="slot-pip" /></ui:VisualElement></ui:VisualElement>
+                                <ui:VisualElement name="weapon-slot-2" class="loadout-slot"><ui:Label name="weapon-slot-label-2" text="" class="slot-label" /><ui:VisualElement class="slot-pips-row"><ui:VisualElement name="weapon-slot-pip-2-0" class="slot-pip" /><ui:VisualElement name="weapon-slot-pip-2-1" class="slot-pip" /><ui:VisualElement name="weapon-slot-pip-2-2" class="slot-pip" /></ui:VisualElement></ui:VisualElement>
+                                <ui:VisualElement name="weapon-slot-3" class="loadout-slot"><ui:Label name="weapon-slot-label-3" text="" class="slot-label" /><ui:VisualElement class="slot-pips-row"><ui:VisualElement name="weapon-slot-pip-3-0" class="slot-pip" /><ui:VisualElement name="weapon-slot-pip-3-1" class="slot-pip" /><ui:VisualElement name="weapon-slot-pip-3-2" class="slot-pip" /></ui:VisualElement></ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="passive-slots" class="loadout-row">
+                                <ui:VisualElement name="passive-slot-0" class="loadout-slot loadout-slot--passive"><ui:Label name="passive-slot-label-0" text="" class="slot-label" /><ui:VisualElement class="slot-pips-row"><ui:VisualElement name="passive-slot-pip-0-0" class="slot-pip" /><ui:VisualElement name="passive-slot-pip-0-1" class="slot-pip" /><ui:VisualElement name="passive-slot-pip-0-2" class="slot-pip" /></ui:VisualElement></ui:VisualElement>
+                                <ui:VisualElement name="passive-slot-1" class="loadout-slot loadout-slot--passive"><ui:Label name="passive-slot-label-1" text="" class="slot-label" /><ui:VisualElement class="slot-pips-row"><ui:VisualElement name="passive-slot-pip-1-0" class="slot-pip" /><ui:VisualElement name="passive-slot-pip-1-1" class="slot-pip" /><ui:VisualElement name="passive-slot-pip-1-2" class="slot-pip" /></ui:VisualElement></ui:VisualElement>
+                                <ui:VisualElement name="passive-slot-2" class="loadout-slot loadout-slot--passive"><ui:Label name="passive-slot-label-2" text="" class="slot-label" /><ui:VisualElement class="slot-pips-row"><ui:VisualElement name="passive-slot-pip-2-0" class="slot-pip" /><ui:VisualElement name="passive-slot-pip-2-1" class="slot-pip" /><ui:VisualElement name="passive-slot-pip-2-2" class="slot-pip" /></ui:VisualElement></ui:VisualElement>
+                                <ui:VisualElement name="passive-slot-3" class="loadout-slot loadout-slot--passive"><ui:Label name="passive-slot-label-3" text="" class="slot-label" /><ui:VisualElement class="slot-pips-row"><ui:VisualElement name="passive-slot-pip-3-0" class="slot-pip" /><ui:VisualElement name="passive-slot-pip-3-1" class="slot-pip" /><ui:VisualElement name="passive-slot-pip-3-2" class="slot-pip" /></ui:VisualElement></ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- Top-Center: Boss Dialogue Banner (Transparent, directly below EXP) + Clock + Boss HP -->
+                    <ui:VisualElement name="hud-top-center" class="hud-top-center">
+                        <ui:VisualElement name="boss-dialogue-banner" picking-mode="Ignore" class="boss-dialogue-banner">
+                            <ui:VisualElement name="boss-dialogue-icon" picking-mode="Ignore" class="boss-dialogue-icon" />
+                            <ui:VisualElement picking-mode="Ignore" class="boss-dialogue-content">
+                                <ui:Label name="boss-dialogue-speaker" text="CHÚA TỂ BÓNG TỐI" class="boss-dialogue-speaker" />
+                                <ui:Label name="boss-dialogue-text" text="" class="boss-dialogue-text" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label name="wave-timer" text="00:00 / 08:00" class="wave-timer" />
+                        <ui:VisualElement name="boss-hp-bar" class="boss-hp-bar">
+                            <ui:VisualElement name="boss-hp-fill" class="boss-hp-fill" />
+                            <ui:Label name="boss-hp-label" text="LORD OF SHADOWS" class="boss-hp-label" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- Top-Right: Kills + Pause Button -->
+                    <ui:VisualElement name="hud-top-right" class="hud-top-right">
+                        <ui:VisualElement name="kill-chip" class="kill-chip">
+                            <ui:VisualElement name="kill-skull-icon" class="kill-skull-icon" />
+                            <ui:Label name="kill-counter" text="KILLS 0" class="kill-counter" />
+                        </ui:VisualElement>
+                        <ui:Button name="pause-button" text="|| PAUSE" class="hud-pause-button" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Title Screen (Full-Bleed Illustrated Banner + Controls + Audio Toggle) -->
+            <ui:VisualElement name="title-screen" class="screen-overlay title-screen">
+                <ui:VisualElement name="title-banner-bg" picking-mode="Ignore" class="title-banner-bg" />
+                <ui:VisualElement name="title-footer-scrim" class="title-footer-scrim">
+                    <ui:VisualElement name="title-actions-row" class="title-actions-row">
+                        <ui:Button name="title-play-button" text="PLAY" class="primary-button title-play-btn" />
+                        <ui:Button name="title-audio-button" class="secondary-button title-audio-btn">
+                            <ui:Label name="title-audio-label" text="AUDIO: ON" class="button-inner-label" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                    <ui:Label text="WASD / Arrows: Move  |  Auto-Weapons Fire  |  Surge &lt; 30% HP  |  Esc / P: Pause" class="title-controls" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Loading Screen (0% -> 100% Bar + Animated 3-Dot Wave) -->
+            <ui:VisualElement name="loading-screen" class="screen-overlay loading-screen">
+                <ui:VisualElement name="loading-bg-dim" picking-mode="Ignore" class="loading-bg-dim" />
+                <ui:VisualElement class="loading-panel">
+                    <ui:VisualElement class="loading-title-row">
+                        <ui:Label name="loading-title-label" text="ENTERING GRAVEYARD" class="loading-title" />
+                        <ui:VisualElement class="loading-dots-row">
+                            <ui:Label name="loading-dot-0" text="." class="loading-dot" />
+                            <ui:Label name="loading-dot-1" text="." class="loading-dot" />
+                            <ui:Label name="loading-dot-2" text="." class="loading-dot" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="loading-bar" class="loading-bar">
+                        <ui:VisualElement name="loading-bar-fill" class="loading-bar-fill" />
+                        <ui:Label name="loading-percent-label" text="0%" class="loading-percent-label" />
+                    </ui:VisualElement>
+                    <ui:Label name="loading-tip-label" text="Igniting the lantern and summoning the night..." class="loading-tip" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Level-Up Draft Modal (3 Chamfered Gothic Cards, 1/2/3 + Click) -->
+            <ui:VisualElement name="draft-modal" class="screen-overlay modal-backdrop">
+                <ui:VisualElement class="draft-container">
+                    <ui:Label name="draft-level-label" text="LEVEL 2 - CHOOSE AN UPGRADE" class="modal-header" />
+                    <ui:VisualElement name="draft-cards-row" class="draft-cards-row">
+                        <ui:Button name="draft-card-0" class="draft-card">
+                            <ui:VisualElement class="draft-card-inner">
+                                <ui:VisualElement class="draft-card-header-row">
+                                    <ui:Label name="draft-card-badge-0" text="NEW" class="draft-card-badge" />
+                                    <ui:Label name="draft-card-arrow-0" text="&gt;" class="draft-card-focus-arrow" />
+                                </ui:VisualElement>
+                                <ui:Label name="draft-card-title-0" text="Lantern Bolt" class="draft-card-title" />
+                                <ui:Label name="draft-card-desc-0" text="Upgrade description." class="draft-card-desc" />
+                                <ui:Label name="draft-card-key-0" text="[1]" class="draft-card-key" />
+                            </ui:VisualElement>
+                        </ui:Button>
+                        <ui:Button name="draft-card-1" class="draft-card">
+                            <ui:VisualElement class="draft-card-inner">
+                                <ui:VisualElement class="draft-card-header-row">
+                                    <ui:Label name="draft-card-badge-1" text="LV 2" class="draft-card-badge" />
+                                    <ui:Label name="draft-card-arrow-1" text="&gt;" class="draft-card-focus-arrow" />
+                                </ui:VisualElement>
+                                <ui:Label name="draft-card-title-1" text="Quickstep Boots" class="draft-card-title" />
+                                <ui:Label name="draft-card-desc-1" text="Upgrade description." class="draft-card-desc" />
+                                <ui:Label name="draft-card-key-1" text="[2]" class="draft-card-key" />
+                            </ui:VisualElement>
+                        </ui:Button>
+                        <ui:Button name="draft-card-2" class="draft-card">
+                            <ui:VisualElement class="draft-card-inner">
+                                <ui:VisualElement class="draft-card-header-row">
+                                    <ui:Label name="draft-card-badge-2" text="LV 3 SYNERGY" class="draft-card-badge" />
+                                    <ui:Label name="draft-card-arrow-2" text="&gt;" class="draft-card-focus-arrow" />
+                                </ui:VisualElement>
+                                <ui:Label name="draft-card-title-2" text="Pumpkin Orbit" class="draft-card-title" />
+                                <ui:Label name="draft-card-desc-2" text="Upgrade description." class="draft-card-desc" />
+                                <ui:Label name="draft-card-key-2" text="[3]" class="draft-card-key" />
+                            </ui:VisualElement>
+                        </ui:Button>
+                    </ui:VisualElement>
+                    <ui:Label text="Press [1] [2] [3] or Click a card" class="modal-footnote" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Pause Modal -->
+            <ui:VisualElement name="pause-modal" class="screen-overlay modal-backdrop">
+                <ui:VisualElement class="modal-panel">
+                    <ui:Label text="PAUSED" class="modal-header" />
+                    <ui:Button name="pause-resume-button" text="RESUME" class="primary-button" />
+                    <ui:Button name="pause-restart-button" text="RESTART" class="secondary-button" />
+                    <ui:Button name="pause-audio-button" class="secondary-button">
+                        <ui:Label name="pause-audio-label" text="AUDIO: ON" class="button-inner-label" />
+                    </ui:Button>
+                    <ui:Button name="pause-title-button" text="TITLE SCREEN" class="secondary-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- End-Run Summary Screen (Victory / Defeat) -->
+            <ui:VisualElement name="endrun-screen" class="screen-overlay modal-backdrop">
+                <ui:VisualElement class="endrun-panel">
+                    <ui:Label name="endrun-title-label" text="DAWN SURVIVED" class="modal-header" />
+                    <ui:VisualElement class="endrun-stats-grid">
+                        <ui:Label name="endrun-time-label" text="TIME  00:00 / 08:00" class="stat-row" />
+                        <ui:Label name="endrun-level-label" text="LEVEL  1" class="stat-row" />
+                        <ui:Label name="endrun-kills-label" text="KILLS  0" class="stat-row" />
+                        <ui:Label name="endrun-clutches-label" text="CLUTCHES  0" class="stat-row stat-row--gold" />
+                    </ui:VisualElement>
+                    <ui:Label text="WEAPON DAMAGE BREAKDOWN" class="breakdown-header" />
+                    <ui:VisualElement name="endrun-breakdown-list" class="breakdown-list">
+                        <ui:Label name="endrun-weapon-0" text="" class="breakdown-row" />
+                        <ui:Label name="endrun-weapon-1" text="" class="breakdown-row" />
+                        <ui:Label name="endrun-weapon-2" text="" class="breakdown-row" />
+                        <ui:Label name="endrun-weapon-3" text="" class="breakdown-row" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="endrun-actions">
+                        <ui:Button name="endrun-play-again-button" text="PLAY AGAIN" class="primary-button" />
+                        <ui:Button name="endrun-title-button" text="TITLE" class="secondary-button" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

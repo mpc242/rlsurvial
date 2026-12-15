@@ -1,0 +1,314 @@
+# Architecture Decision Registry
+#
+# PURPOSE: Single source of truth for key architectural stances that all ADRs
+# must agree on. Skills check this before writing new ADRs to detect conflicts
+# at authoring time — before stories are created against contradictory decisions.
+#
+# RULES:
+#   - Register a stance when it constrains how OTHER systems must be built.
+#     An internal implementation detail that affects only one ADR does not need
+#     to be registered.
+#   - Never delete entries — set status: "superseded_by: ADR-NNNN" instead,
+#     quoted: unquoted, the second colon makes the file invalid YAML.
+#   - When a stance changes: update the entry, set revised: to today's date,
+#     add a comment with the old value, and run /architecture-review to check
+#     what ADRs are now invalidated.
+#   - adr: is the authoritative source. All other ADRs that depend on this
+#     stance list themselves in referenced_by.
+#
+# WRITTEN BY: /architecture-decision (Phase 5 — after ADR is approved)
+# READ BY:    /architecture-decision (Step 2 — before authoring begins)
+#             /architecture-review (Phase 4 — cross-ADR conflict baseline)
+#             /create-stories (to embed architectural constraints in stories)
+#             /dev-story (to check implementation against accepted stances)
+#
+# LAYOUT: the one shape .agents/scripts/registry.ps1 reads. Each section is a
+#   key at column 0 holding a block list, or [] while it is empty. Each entry
+#   starts with its section's name key ("- state:", "- contract:", "- system:"
+#   or "- target_fps:" for the frame budget, "- purpose:", "- pattern:"), the
+#   dash at column 2 (or 0, the same for every entry of a section); its fields
+#   sit two columns past the dash. Quote a value that holds ": ", such as
+#   "superseded_by: ADR-NNNN". A line in any other shape is reported as
+#   unsupported layout, with its number.
+
+version: 1
+last_updated: "2026-12-03"
+
+# ─── STATE OWNERSHIP ─────────────────────────────────────────────────────────
+
+state_ownership:
+  - state: run_state
+    status: active
+    owner_system: core-orchestration
+    adr: docs/architecture/adr-0003-core-orchestration-and-event-bus.md
+    interface: "RunStateManager.Phase, RunStateManager.IsPlaying, RequestDraftPause(), TogglePause(), TriggerVictory(), TriggerDefeat()"
+    write_access: run-state-manager-only
+    referenced_by:
+      - docs/architecture/adr-0003-core-orchestration-and-event-bus.md
+      - docs/architecture/adr-0005-webgl-build-input-and-audio.md
+    added: 2026-12-03
+    revised: ""
+
+  - state: run_lifecycle
+    status: active
+    owner_system: core-orchestration
+    adr: docs/architecture/adr-0003-core-orchestration-and-event-bus.md
+    interface: "RunLifecycleController.StartNewRun(), RunLifecycleController.RestartRun()"
+    write_access: run-lifecycle-controller-only
+    referenced_by:
+      - docs/architecture/adr-0003-core-orchestration-and-event-bus.md
+      - docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+    added: 2026-12-03
+    revised: ""
+
+  - state: entity_pools
+    status: active
+    owner_system: object-pooling
+    adr: docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+    interface: "ObjectPoolService (AcquireEnemy, AcquireProjectile, SpawnOrMergeGem, AcquireVfx, Release, ReleaseAll)"
+    write_access: object-pool-service-only
+    referenced_by:
+      - docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+      - docs/architecture/adr-0003-core-orchestration-and-event-bus.md
+    added: 2026-12-03
+    revised: ""
+
+  - state: spatial_grid_2x2
+    status: active
+    owner_system: enemy-steering
+    adr: docs/architecture/adr-0001-physics2d-isolation-and-spatial-grid.md
+    interface: "SpatialHashGrid2D (int[] cellHeads, int[] nextIndex, QueryNeighbors)"
+    write_access: enemy-steering-only
+    referenced_by:
+      - docs/architecture/adr-0001-physics2d-isolation-and-spatial-grid.md
+    added: 2026-12-03
+    revised: ""
+
+  - state: player_movement_lock
+    status: active
+    owner_system: input-and-movement
+    adr: docs/architecture/adr-0001-physics2d-isolation-and-spatial-grid.md
+    interface: "PlayerMovement.PlayerPosition, PlayerMovement.FacingDirection, PlayerMovement.LockMovement(bool)"
+    write_access: run-state-manager-calls-lock
+    referenced_by:
+      - docs/architecture/adr-0001-physics2d-isolation-and-spatial-grid.md
+      - docs/architecture/adr-0003-core-orchestration-and-event-bus.md
+      - docs/architecture/adr-0005-webgl-build-input-and-audio.md
+    added: 2026-12-03
+    revised: ""
+
+  - state: simulation_tick_order
+    status: active
+    owner_system: simulation-coordinator
+    adr: docs/architecture/adr-0006-core-gameplay-contracts-and-tick-order.md
+    interface: "SimulationCoordinator.Update() (Steering -> single SyncTransforms -> Combat/Health -> Wave/XP/Surge)"
+    write_access: simulation-coordinator-only
+    referenced_by:
+      - docs/architecture/adr-0006-core-gameplay-contracts-and-tick-order.md
+      - docs/architecture/adr-0001-physics2d-isolation-and-spatial-grid.md
+    added: 2026-12-03
+    revised: ""
+
+  - state: player_health_and_grace
+    status: active
+    owner_system: health-damage-service
+    adr: docs/architecture/adr-0006-core-gameplay-contracts-and-tick-order.md
+    interface: "IHealthDamageService (ApplyEnemyDamage, ApplyPlayerHit, ApplyHeal, ActivateSurgeShield, ActivatePostDraftGrace)"
+    write_access: health-damage-service-only
+    referenced_by:
+      - docs/architecture/adr-0006-core-gameplay-contracts-and-tick-order.md
+    added: 2026-12-03
+    revised: ""
+
+  - state: weapon_loadout_and_ledger
+    status: active
+    owner_system: auto-weapon-manager
+    adr: docs/architecture/adr-0006-core-gameplay-contracts-and-tick-order.md
+    interface: "IAutoWeaponService (GetEligibleUpgrades, ApplyUpgradeChoice, ApplyFallbackDamageBonus, GetWeaponDamageBreakdown)"
+    write_access: auto-weapon-manager-only
+    referenced_by:
+      - docs/architecture/adr-0006-core-gameplay-contracts-and-tick-order.md
+    added: 2026-12-03
+    revised: ""
+
+
+# ─── INTERFACE CONTRACTS ──────────────────────────────────────────────────────
+
+interfaces:
+  - contract: game_event_bus
+    status: active
+    pattern: event_bus
+    producer: health-damage-and-core-systems
+    consumers:
+      - docs/architecture/adr-0001-physics2d-isolation-and-spatial-grid.md
+      - docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+      - docs/architecture/adr-0003-core-orchestration-and-event-bus.md
+      - docs/architecture/adr-0004-urp-2d-srp-batcher-and-safe-frame.md
+      - docs/architecture/adr-0005-webgl-build-input-and-audio.md
+    adr: docs/architecture/adr-0003-core-orchestration-and-event-bus.md
+    signal_signature: "readonly struct EnemyKilledEvent, HpChangedEvent, SurgeStateEvent; OnLowHpThresholdReached, OnIncomingHitWhileLowHp, OnShieldChanged, OnLoadoutChanged, OnWaveTimerUpdated, OnBossSpawned, OnBossHpChanged, OnVictoryTriggered, OnPlayerDied"
+    referenced_by:
+      - docs/architecture/adr-0003-core-orchestration-and-event-bus.md
+      - docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+      - docs/architecture/adr-0006-core-gameplay-contracts-and-tick-order.md
+    added: 2026-12-03
+    revised: "2026-12-03"
+
+  - contract: poolable_lifecycle
+    status: active
+    pattern: direct_call
+    producer: object-pool-service
+    consumers:
+      - docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+      - docs/architecture/adr-0004-urp-2d-srp-batcher-and-safe-frame.md
+    adr: docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+    signal_signature: "IPoolable { uint GenerationId; bool IsPooled; void OnAcquire(); void OnRelease(); } (consumers: pooled-enemy, projectile, gem, vfx)"
+    referenced_by:
+      - docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+      - docs/architecture/adr-0004-urp-2d-srp-batcher-and-safe-frame.md
+    added: 2026-12-03
+    revised: ""
+
+  - contract: audio_service_api
+    status: active
+    pattern: direct_call
+    producer: combat-hud-and-gameplay
+    consumers:
+      - docs/architecture/adr-0005-webgl-build-input-and-audio.md
+    adr: docs/architecture/adr-0005-webgl-build-input-and-audio.md
+    signal_signature: "IAudioService { PlaySfx(SfxCueId, float); SetMuted(bool); UnlockAudioContext(); } (consumer: audio-feedback-service)"
+    referenced_by:
+      - docs/architecture/adr-0005-webgl-build-input-and-audio.md
+    added: 2026-12-03
+    revised: ""
+
+
+# ─── PERFORMANCE BUDGETS ──────────────────────────────────────────────────────
+
+performance_budgets:
+  - target_fps: 60
+    total_frame_budget_ms: 16.6
+    platform: WebGL
+    adr: docs/architecture/adr-0001-physics2d-isolation-and-spatial-grid.md
+    added: 2026-12-03
+    revised: ""
+
+  - system: object-pooling-and-steering
+    status: active
+    budget_ms: 1.5
+    adr: docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+    notes: "320 fixed pre-warmed entities, 2x2 flat-array spatial hash, 0 B/frame GC"
+    referenced_by:
+      - docs/architecture/adr-0001-physics2d-isolation-and-spatial-grid.md
+      - docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+    added: 2026-12-03
+    revised: ""
+
+  - system: urp-2d-rendering-and-lighting
+    status: active
+    budget_ms: 4.0
+    adr: docs/architecture/adr-0004-urp-2d-srp-batcher-and-safe-frame.md
+    notes: "SRP Batcher preserved via sharedMaterial swap; <= 1 Point Light2D + 1 Global Light2D"
+    referenced_by:
+      - docs/architecture/adr-0004-urp-2d-srp-batcher-and-safe-frame.md
+    added: 2026-12-03
+    revised: ""
+
+
+# ─── API DECISIONS ───────────────────────────────────────────────────────────
+
+api_decisions:
+  - purpose: physics2d_movement_velocity
+    status: active
+    api: Rigidbody2D.linearVelocity
+    not: Rigidbody2D.velocity
+    adr: docs/architecture/adr-0001-physics2d-isolation-and-spatial-grid.md
+    reason: "Rigidbody2D.velocity is deprecated in Unity 6000.6.0f1"
+    referenced_by:
+      - docs/architecture/adr-0001-physics2d-isolation-and-spatial-grid.md
+      - docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+    added: 2026-12-03
+    revised: ""
+
+  - purpose: physics2d_overlap_query
+    status: active
+    api: "Physics2D.OverlapCircle(Vector2, float, ContactFilter2D, Collider2D[128])"
+    not: OverlapCircleNonAlloc
+    adr: docs/architecture/adr-0001-physics2d-isolation-and-spatial-grid.md
+    reason: "ContactFilter2D overload with 128-slot scratch buffer avoids allocations and truncation for 120 enemies"
+    referenced_by:
+      - docs/architecture/adr-0001-physics2d-isolation-and-spatial-grid.md
+    added: 2026-12-03
+    revised: ""
+
+  - purpose: unity_object_identity_key
+    status: active
+    api: "Object.GetEntityId() / EntityId"
+    not: "Object.GetInstanceID() or int casts"
+    adr: docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+    reason: "Unity 6000.6.0f1 replaces integer InstanceID with non-boxing EntityId"
+    referenced_by:
+      - docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+    added: 2026-12-03
+    revised: ""
+
+  - purpose: sprite_hit_flash_rendering
+    status: active
+    api: "SpriteRenderer.sharedMaterial swap (M_SpriteHitFlash)"
+    not: "MaterialPropertyBlock or SpriteRenderer.material clone"
+    adr: docs/architecture/adr-0004-urp-2d-srp-batcher-and-safe-frame.md
+    reason: "Preserves URP 17.6 SRP Batcher batching and renders crisp #FFFFFF on dark sprites"
+    referenced_by:
+      - docs/architecture/adr-0004-urp-2d-srp-batcher-and-safe-frame.md
+    added: 2026-12-03
+    revised: ""
+
+  - purpose: webgl_cli_build_and_symbols
+    status: active
+    api: "BuildPipeline.BuildPlayer(BuildPlayerOptions) and PlayerSettings.WebGL.debugSymbolMode"
+    not: "PlayerSettings.WebGL.debugSymbols or unchecked BuildReport"
+    adr: docs/architecture/adr-0005-webgl-build-input-and-audio.md
+    reason: "debugSymbols is deprecated in Unity 6000.6.0f1; Brotli + decompressionFallback required for static HTTP serve"
+    referenced_by:
+      - docs/architecture/adr-0005-webgl-build-input-and-audio.md
+    added: 2026-12-03
+    revised: ""
+
+
+# ─── FORBIDDEN PATTERNS ──────────────────────────────────────────────────────
+
+forbidden_patterns:
+  - pattern: runtime_instantiate_destroy
+    status: active
+    description: "Never call Instantiate or Destroy for enemies, projectiles, gems, VFX, or AudioSource.PlayClipAtPoint during combat."
+    why: "Causes WebGL GC and instantiation frame spikes above the 16.6 ms budget."
+    adr: docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+    added: 2026-12-03
+
+  - pattern: material_property_block_or_clone
+    status: active
+    description: "Never use MaterialPropertyBlock or renderer.material per-enemy hit-flash assignments on SpriteRenderer."
+    why: "Disqualifies sprites from URP 17.6 SRP Batcher and leaks material instances on WebGL."
+    adr: docs/architecture/adr-0004-urp-2d-srp-batcher-and-safe-frame.md
+    added: 2026-12-03
+
+  - pattern: direct_timescale_mutation_outside_runstate
+    status: active
+    description: "No UI modal, Draft service, or weapon controller may write Time.timeScale directly or forget RunStateManager.IsPlaying checks in Update()."
+    why: "Causes Pause/Draft stacking bugs and leaked timeScale=0 on Dead during Draft."
+    adr: docs/architecture/adr-0003-core-orchestration-and-event-bus.md
+    added: 2026-12-03
+
+  - pattern: missing_subsystem_registration_reset
+    status: active
+    description: "Never hold unreset static fields, caches, or event delegates without [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]."
+    why: "Unity 6.6 Editor skips Domain Reload by default, leaking stale references across Play Mode runs."
+    adr: docs/architecture/adr-0002-object-pooling-and-domain-reload.md
+    added: 2026-12-03
+
+  - pattern: legacy_input_and_audio_mixer_dsp
+    status: active
+    description: "Never call UnityEngine.Input, Physics2D colliders on interior props, or WebGL AudioMixer DSP snapshots."
+    why: "Violates Unity 6.6 Input System mandate, snags steering AI, and fails on single-threaded WebGL audio."
+    adr: docs/architecture/adr-0005-webgl-build-input-and-audio.md
+    added: 2026-12-03

@@ -1,0 +1,68 @@
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+[Aa]ssets/[Aa]sset[Ss]tore[Tt]ools*
+[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+[Aa]ssets/[Ss]treamingAssets/aa.meta
+[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Visual Studio / Rider / VS Code / C# generated files
+.vs/
+.vscode/
+.idea/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity Crash & Test Reports
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+*.app
+crashlytics-build.properties
+test-results/
+
+# Studio local / ephemeral files
+project.local.yaml
+.env
+.env.*
+production/session-state/active.md
+production/session-logs/
+.agents/agent-memory/
+.agents/plugins/unity-game-studio/.cache/
+
+# Studio workflow & planning (local only)
+/AGENTS.md
+/project.yaml
+/.agents/
+/design/
+/production/
+/tests/
+/studio-tests/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44b5435cdaee30e4aa0cbd38185ee662, type: 3}
+  m_Name: EmberNovaConfig
+  m_EditorClassIdentifier: LastSpark.Runtime::LastSpark.Feature.Combat.WeaponConfigSO
+  weaponId: ember_nova
+  displayName: Ember Nova
+  weaponKind: 3
+  isVerticalSlice: 1
+  maxLevel: 3
+  baseCooldown: 3.6
+  level1CdReduction: 0
+  level2CdReduction: 0.15
+  level3CdReduction: 0.25
+  tier1Damage: 17
+  perLevelDamageScale: 0.35
+  targetingRange: 10
+  elitePriorityRange: 5
+  orbitRadius: 2.2
+  empoweredOrbitRadius: 2.7
+  knockbackDistance: 0.22
+  level1Description: Radial 3.2u fire wave with 0.22u knockback.
+  level2Description: Expands wave radius to 4.0u (-15% CD).
+  level3Description: 'Awakening: Double pulse wave every cast.'
+  normalProjectileSprite: {fileID: 21300000, guid: f8607bd28ab11ef4d9d733855ebee164, type: 3}
+  empoweredProjectileSprite: {fileID: 21300000, guid: 715311446f1bc224aa5a7b8d4c01f62d, type: 3}
+  sharedUnlitMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  baseTrailWidth: 0.14
+  empoweredTrailWidth: 0.24
+  trailTimeSeconds: 0.18
+  sortingOrder: 6

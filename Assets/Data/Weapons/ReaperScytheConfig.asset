@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44b5435cdaee30e4aa0cbd38185ee662, type: 3}
+  m_Name: ReaperScytheConfig
+  m_EditorClassIdentifier: LastSpark.Runtime::LastSpark.Feature.Combat.WeaponConfigSO
+  weaponId: reaper_scythe
+  displayName: Reaper Scythe
+  weaponKind: 2
+  isVerticalSlice: 1
+  maxLevel: 3
+  baseCooldown: 1.95
+  level1CdReduction: 0
+  level2CdReduction: 0.15
+  level3CdReduction: 0.25
+  tier1Damage: 20
+  perLevelDamageScale: 0.35
+  targetingRange: 10
+  elitePriorityRange: 5
+  orbitRadius: 2.2
+  empoweredOrbitRadius: 2.7
+  knockbackDistance: 0.15
+  level1Description: Throws 1 piercing scythe along facing direction.
+  level2Description: +25% range & scythe size (-15% CD).
+  level3Description: 'Awakening: Boomerang return tracks player position.'
+  normalProjectileSprite: {fileID: 21300000, guid: 187e3df5bebbd144184cf954b2270e0a, type: 3}
+  empoweredProjectileSprite: {fileID: 21300000, guid: 543a71c484144b04c8af5588e9193221, type: 3}
+  sharedUnlitMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  baseTrailWidth: 0.2
+  empoweredTrailWidth: 0.34
+  trailTimeSeconds: 0.22
+  sortingOrder: 7

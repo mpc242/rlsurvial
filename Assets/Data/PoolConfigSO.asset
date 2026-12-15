@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d673df561471044f8b8b291a776fff3, type: 3}
+  m_Name: PoolConfigSO
+  m_EditorClassIdentifier: LastSpark.Runtime::LastSpark.Foundation.Pooling.PoolConfigSO
+  maxActiveEnemies: 120
+  eliteReservedSlots: 5
+  maxActiveProjectiles: 80
+  maxActiveGems: 80
+  maxActiveVfx: 40
+  maxGemXpCap: 9999
+  prewarmRatio: 1

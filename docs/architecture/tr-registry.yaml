@@ -1,0 +1,217 @@
+# Technical Requirement ID Registry
+#
+# PURPOSE: Persistent, stable IDs for every GDD technical requirement.
+# Prevents TR-ID renumbering across /architecture-review runs, which would
+# break story references.
+#
+# RULES:
+#   - IDs are PERMANENT. Never renumber, never delete (use status: deprecated).
+#   - Add new entries only at the END of each system's list.
+#   - When a GDD requirement is reworded (same intent): update `requirement`
+#     text and add a `revised` date. The ID stays the same.
+#   - When a requirement is removed from the GDD: set status: deprecated.
+#   - When a requirement is split or replaced: set
+#     status: "superseded-by: TR-[system]-NNN" with the new TR-ID(s), quoted:
+#     unquoted, the second colon makes the file invalid YAML.
+#
+# WRITTEN BY: /architecture-review (appends new entries, never overwrites)
+# READ BY:    /create-stories (embed IDs in stories)
+#             /dev-story (current requirement text before implementing)
+#             /story-done (look up current requirement text at review time)
+#             /story-readiness (validate TR-ID exists and is active)
+#             /create-epics (trace requirements to ADR coverage)
+#             /test-helpers (map requirements to tested systems)
+#             /adopt (brownfield audit: is the registry there)
+#             /create-architecture (reuses registered IDs in its baseline)
+#
+# ID FORMAT: TR-[system]-[NNN]
+# STATUS VALUES: active | deprecated | "superseded-by: TR-[system]-NNN"
+# LAYOUT: .agents/scripts/registry.ps1
+
+version: 1
+last_updated: "2026-12-03"
+
+requirements:
+  - id: TR-pooling-001
+    system: pooling
+    gdd: design/gdd/object-pooling-and-runtime-lifecycle.md
+    requirement: "Pre-warm 320 instances at arena load (120 enemies with 5 reserved for Elite/Boss = 115 regular cap, 80 FIFO projectiles, 80 merge-at-cap XP gems, 40 FIFO VFX) with zero runtime Instantiate/Destroy during active combat"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-pooling-002
+    system: pooling
+    gdd: design/gdd/object-pooling-and-runtime-lifecycle.md
+    requirement: "IPoolable OnAcquire/OnRelease reset contract (position/rotation, Rigidbody2D.linearVelocity = 0, full HP, flags, hit-flash material, trail, collider/renderer), generationId double-release no-op guard, EntityId keys, SubsystemRegistration static reset for skipped Domain Reload, and ReleaseAll() run teardown"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-pooling-003
+    system: pooling
+    gdd: design/gdd/object-pooling-and-runtime-lifecycle.md
+    requirement: "Per-type exhaustion policies — return null at 115 regular enemy cap; Boss/Elite (isPriority) evict farthest regular enemy before Elites without emitting OnEnemyKilled; SpawnOrMergeGem merges up to 9999 XP, spills to next gem, or grants direct XP if all 80 gems are 9999"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-movement-001
+    system: movement
+    gdd: design/gdd/input-and-player-movement.md
+    requirement: "Unity Input System InputAction bindings (Gameplay/Move 8-dir normalized with 0.15 deadzone and opposite-key cancellation, sprite flipX persistence, UI/Pause Esc/P), zero legacy UnityEngine.Input calls"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-movement-002
+    system: movement
+    gdd: design/gdd/input-and-player-movement.md
+    requirement: "effective_move_speed clamped to [2.5, 11.0] u/s (base 5.5 + passive/surge modifiers and slow multiplier), 48x32 closed arena Box2D diagonal wall-slide without tunneling, and dt <= 0.05s clamp"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-movement-003
+    system: movement
+    gdd: design/gdd/input-and-player-movement.md
+    requirement: "Sub-pixel 16:9 smooth camera follow in LateUpdate (480x270, 16 PPU, Point filter, clamped [-9.0, +9.0] x [-7.5625, +7.5625], 16:9 viewport rect) and LockMovement(bool) clearing buffered input and re-polling Gameplay/Move on unlock"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-health-001
+    system: health
+    gdd: design/gdd/health-shield-and-damage-pipeline.md
+    requirement: "Ordered player damage pipeline — pre-mitigation OnIncomingHitWhileLowHp Surge save (< 30% Ready), flat armor (min 1 floor) and Anti-One-Shot cap (25% MaxHP normal/Elite, 40% telegraphed Boss [!]), shield absorption, single-hit-per-physics-step guard, 0.45s i-frames (max(invuln, 0.25s) post-draft grace), and OnLowHpThresholdReached / OnPlayerDied emission"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-health-002
+    system: health
+    gdd: design/gdd/health-shield-and-damage-pipeline.md
+    requirement: "Non-allocating Physics2D.OverlapCircle(..., contactFilter, results) combat queries (0 GC, CircleCollider2D player trigger), ApplyDamage returning DamageResult(actualDamage, killed), knockback, and isDead guard emitting OnEnemyKilled(EnemyType, Vector2, int) exactly once"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-health-003
+    system: health
+    gdd: design/gdd/health-shield-and-damage-pipeline.md
+    requirement: "player_max_hp clamped [80, 370] (mid-run MaxHP delta adds to currentHp), ApplyHeal clamped to maxHp and locked when Dead (HP == 0), and pooled 0.08s #FFFFFF hit-flash + damage text (40 FIFO VFX) preserving URP SRP Batcher"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-xp-draft-001
+    system: xp-draft
+    gdd: design/gdd/xp-soul-gems-and-level-up-drafting.md
+    requirement: "Sole OnEnemyKilled listener calling SpawnOrMergeGem (80 cap), magnet radius [2.5, 6.5]u, pull acceleration 8.0 -> 22.0 u/s (collect <= 0.4u), and 2-tier gem sprites (< 10 vs >= 10 XP) with 0 Light2D components"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-xp-draft-002
+    system: xp-draft
+    gdd: design/gdd/xp-soul-gems-and-level-up-drafting.md
+    requirement: "xp_to_next_level curve, 4 weapon + 4 passive slots (max Lv3) filtering, non-duplicate 3-card roll prioritizing >= 1 owned upgrade, and Full Build Fallback cards (Heal 20 HP, +8% Run Damage, plus +15 Essence gated by Alpha flag)"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-xp-draft-003
+    system: xp-draft
+    gdd: design/gdd/xp-soul-gems-and-level-up-drafting.md
+    requirement: "Sequential multi-level draft queue orchestrated via RunStateManager (timeScale = 0, LockMovement, 0.2s unscaled input guard, ActivatePostDraftGrace(0.25f) on resume, and immediate queue abort on OnPlayerDied)"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-surge-001
+    system: surge
+    gdd: design/gdd/last-breath-surge-system.md
+    requirement: "Auto-trigger < 30% MaxHP (OnLowHpThresholdReached + pre-mitigation OnIncomingHitWhileLowHp), 1.5s invulnerability shield + full 5.0s overload (+50% DMG, +50% AS, +15% Speed) completing even if healed >= 30%, frozen during timeScale = 0, and cleanly cleared on Dead / ResetRun"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-surge-002
+    system: surge
+    gdd: design/gdd/last-breath-surge-system.md
+    requirement: "Comeback heals during Active Surge (25% MaxHP Elite/Boss max 1x/Surge; +1 HP regular capped +10 HP/Surge and <= floor(maxHp * 0.30)) and effective_surge_cooldown (25.0s default, 12.0s floor)"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-surge-003
+    system: surge
+    gdd: design/gdd/last-breath-surge-system.md
+    requirement: "Single player Light2D color shift (#FFB347 -> #E63946 + #FFF3B0, 0 new Light2D spawned), rotating sawtooth colorblind ring (1.5s, rapid blink final 0.4s), 0.04s (<= 0.1u) micro screen pulse, and totalClutchesCount tracking"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-combat-001
+    system: combat
+    gdd: design/gdd/auto-weapon-and-synergy-combat.md
+    requirement: "Smart auto-targeting (10.0u range, <= 5.0u Elite/Boss priority by lowest HP%, hold Ready if empty) and 4 data-driven weapons (2 MVP + 2 VS) + 4 passives propagating modifiers within 4+4 slots (Lv1-3)"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-combat-002
+    system: combat
+    gdd: design/gdd/auto-weapon-and-synergy-combat.md
+    requirement: "effective_fire_interval (>= 0.18s), weapon_base_damage scaling, Pumpkin Orbit AS scaling (hit-CD >= 0.20s), Lv3 Awakening vs Lv2+ Surge Resonance (boomerang PlayerPosition tracking, free Ember Nova burst), ApplyFallbackDamageBonus(+0.08f) capped 2.0 and reset on ResetRun, and GetWeaponDamageBreakdown()"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-wave-ai-001
+    system: wave-ai
+    gdd: design/gdd/enemy-ai-and-wave-director.md
+    requirement: "480s 4-phase wave spawn (1.6s -> 0.28s, batch 1->2->3, 0:02 4-enemy opener, Elites 1:30/3:00/5:00), scaled_enemy_hp (+14%/min, Boss 6784 HP), isBossModeEnabled toggle (08:00 survival Victory vs Boss kill w/ 2.5x dampener), and non-retry handling at 115 regular cap"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-wave-ai-002
+    system: wave-ai
+    gdd: design/gdd/enemy-ai-and-wave-director.md
+    requirement: "Corner-safe valid_spawn_pos (17.5-19.5u ring, >= 12.0u from player inside [-23,+23]x[-15,+15]), stray despawn > 24.0u (no OnEnemyKilled) vs Elite reposition > 26.0u, 2x2 spatial-grid kinematic steering (4-6 neighbors, no NavMesh/Box2D enemy-enemy), knockback scaling, and Boss 1.0s [!] telegraph"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-ui-001
+    system: ui
+    gdd: design/gdd/combat-hud-drafting-and-end-run-ui.md
+    requirement: "Event-driven UI Toolkit 2.0.0 (PickingMode.Ignore root, zero per-frame layout rebuilds), 1280x720 PanelSettings centered 16:9 safe frame matching Camera.rect, > 88% clear center, 30% HP notch + #FFF3B0 shield frame + Surge badge, 4+4 grid, 08:00 clock + Boss HP bar, zero-div guards"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-ui-002
+    system: ui
+    gdd: design/gdd/combat-hud-drafting-and-end-run-ui.md
+    requirement: "Modal state precedence (EndRun > Draft > Pause > HUD_Combat via RunStateManager), Title (1-click Play), Pause (Esc/P, Resume, Restart, SetAudioMuted), Draft (1/2/3 + click, 0.2s unscaled lock, 2-card fallback hiding slot #3), and End-Run (totalClutchesCount, 4-weapon breakdown, 1-click Play Again calling ResetRun)"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-audio-001
+    system: audio
+    gdd: design/gdd/systems-index.md
+    requirement: "IAudioService adapter interface (PlaySfx, SetAudioMuted, UnlockAudioContext on Title Play click) pooling <= 8 2D AudioSource voices without WebGL AudioMixer DSP graphs"
+    created: 2026-12-03
+    revised: ""
+    status: active
+
+  - id: TR-meta-001
+    system: meta
+    gdd: design/gdd/systems-index.md
+    requirement: "Alpha #10 Meta-Progression feature-flag isolation (RunFeatureFlags.MetaProgressionEnabled) and WebGL local JSON/LocalStorage persistence adapter"
+    created: 2026-12-03
+    revised: ""
+    status: active
