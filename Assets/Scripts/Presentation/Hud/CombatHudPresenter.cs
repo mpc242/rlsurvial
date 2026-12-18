@@ -7,6 +7,7 @@ using LastSpark.Core.State;
 using LastSpark.Feature.Combat;
 using LastSpark.Feature.Surge;
 using LastSpark.Foundation.Events;
+using LastSpark.Foundation.Localization;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -126,10 +127,11 @@ namespace LastSpark.Presentation.Hud
         private float bossMaxHp = 1f;
         private bool isBossDialogueVisible;
         private bool isBossDialogueEnraged;
-        private string bossDialogueSpeaker = "CHÚA TỂ BÓNG TỐI";
+        private string bossDialogueSpeaker = "LORD OF SHADOWS";
         private string bossDialogueText = string.Empty;
         private float bossDialogueRemainingSeconds;
         private int killCount;
+        private bool languageSubscribed;
 
         public int CurrentHp => currentHp;
         public int MaxHp => maxHp;
@@ -378,7 +380,7 @@ namespace LastSpark.Presentation.Hud
             lastSurgeDisplayBucket = -1;
             surgeRemainingTime = 0f;
             surgeCooldownRatio = 0f;
-            surgeCountdownText = "READY";
+            surgeCountdownText = GameLocalization.SurgeReady;
             RefreshFromCurrentState();
         }
 
@@ -440,7 +442,7 @@ namespace LastSpark.Presentation.Hud
                     bucket = Mathf.FloorToInt(surgeRemainingTime * 20f);
                     if (lastFormattedSurgeState != SurgeState.Active || lastSurgeDisplayBucket != bucket)
                     {
-                        surgeCountdownText = $"ACTIVE {HudRatioCalculator.FormatSurgeCountdown(surgeRemainingTime, true)}";
+                        surgeCountdownText = GameLocalization.SurgeActive(HudRatioCalculator.FormatSurgeCountdown(surgeRemainingTime, true));
                         lastFormattedSurgeState = SurgeState.Active;
                         lastSurgeDisplayBucket = bucket;
                     }
@@ -450,7 +452,7 @@ namespace LastSpark.Presentation.Hud
                     bucket = surgeRemainingTime <= 0f ? 0 : Mathf.Clamp(Mathf.CeilToInt(surgeRemainingTime), 0, 99);
                     if (lastFormattedSurgeState != SurgeState.Cooldown || lastSurgeDisplayBucket != bucket)
                     {
-                        surgeCountdownText = $"CD {HudRatioCalculator.FormatSurgeCountdown(surgeRemainingTime, false)}";
+                        surgeCountdownText = GameLocalization.SurgeCooldown(HudRatioCalculator.FormatSurgeCountdown(surgeRemainingTime, false));
                         lastFormattedSurgeState = SurgeState.Cooldown;
                         lastSurgeDisplayBucket = bucket;
                     }
@@ -459,7 +461,7 @@ namespace LastSpark.Presentation.Hud
                     surgeCooldownRatio = 0f;
                     if (lastFormattedSurgeState != SurgeState.Locked)
                     {
-                        surgeCountdownText = "LOCKED";
+                        surgeCountdownText = GameLocalization.SurgeLocked;
                         lastFormattedSurgeState = SurgeState.Locked;
                         lastSurgeDisplayBucket = -1;
                     }
@@ -468,7 +470,7 @@ namespace LastSpark.Presentation.Hud
                     surgeCooldownRatio = 0f;
                     if (lastFormattedSurgeState != SurgeState.Ready || string.IsNullOrEmpty(surgeCountdownText))
                     {
-                        surgeCountdownText = "READY";
+                        surgeCountdownText = GameLocalization.SurgeReady;
                         lastFormattedSurgeState = SurgeState.Ready;
                         lastSurgeDisplayBucket = -1;
                     }
@@ -521,7 +523,7 @@ namespace LastSpark.Presentation.Hud
                 return;
             }
 
-            bossDialogueSpeaker = string.IsNullOrEmpty(evt.Speaker) ? "CHÚA TỂ BÓNG TỐI" : evt.Speaker;
+            bossDialogueSpeaker = string.IsNullOrEmpty(evt.Speaker) ? GameLocalization.BossName : evt.Speaker;
             bossDialogueText = evt.Line;
             bossDialogueRemainingSeconds = evt.DurationSeconds > 0f ? evt.DurationSeconds : 4.5f;
             isBossDialogueEnraged = evt.IsPhase2Enraged;
@@ -557,6 +559,15 @@ namespace LastSpark.Presentation.Hud
         private void HandleRunResetEvent()
         {
             RefreshFromCurrentState();
+        }
+
+        private void HandleLanguageChanged(GameLanguage _)
+        {
+            lastFormattedSurgeState = (SurgeState)(-1);
+            lastSurgeDisplayBucket = -1;
+            UpdateSurgeSnapshotAndVisuals(surgeState, surgeRemainingTime);
+            RefreshLoadoutState();
+            ApplyAllVisualStates();
         }
 
         private void RefreshFromCurrentState()
@@ -634,7 +645,10 @@ namespace LastSpark.Presentation.Hud
                     int lv = autoWeaponManager.GetWeaponLevel(cfg.WeaponId);
                     if (lv > 0)
                     {
-                        weaponSlotStates[wIndex++] = new HudLoadoutSlotState(true, FormatShortSlotLabel(cfg.DisplayName, lv), lv);
+                        weaponSlotStates[wIndex++] = new HudLoadoutSlotState(
+                            true,
+                            GameLocalization.GetItemShortSlotCode(cfg.WeaponId, cfg.DisplayName, lv),
+                            lv);
                     }
                 }
             }
@@ -654,21 +668,13 @@ namespace LastSpark.Presentation.Hud
                     int lv = autoWeaponManager.GetPassiveLevel(cfg.PassiveId);
                     if (lv > 0)
                     {
-                        passiveSlotStates[pIndex++] = new HudLoadoutSlotState(true, FormatShortSlotLabel(cfg.DisplayName, lv), lv);
+                        passiveSlotStates[pIndex++] = new HudLoadoutSlotState(
+                            true,
+                            GameLocalization.GetItemShortSlotCode(cfg.PassiveId, cfg.DisplayName, lv),
+                            lv);
                     }
                 }
             }
-        }
-
-        private static string FormatShortSlotLabel(string name, int level)
-        {
-            if (string.IsNullOrEmpty(name))
-            {
-                return $"L{level}";
-            }
-
-            string prefix = name.Length >= 3 ? name.Substring(0, 3).ToUpperInvariant() : name.ToUpperInvariant();
-            return $"{prefix} {level}";
         }
 
         private void ApplyAllVisualStates()
@@ -681,6 +687,10 @@ namespace LastSpark.Presentation.Hud
             ApplyBossDialogueVisuals();
             ApplyKillVisuals();
             ApplyLoadoutVisuals();
+            if (pauseButton != null)
+            {
+                pauseButton.text = GameLocalization.HudPauseButton;
+            }
         }
 
         private void ApplyHpVisuals()
@@ -716,7 +726,7 @@ namespace LastSpark.Presentation.Hud
 
             if (xpLevelLabel != null)
             {
-                xpLevelLabel.text = $"LV {currentLevel}";
+                xpLevelLabel.text = GameLocalization.HudLevel(currentLevel);
             }
         }
 
@@ -765,8 +775,10 @@ namespace LastSpark.Presentation.Hud
 
             if (bossHpLabel != null)
             {
-                string title = bossPhase >= 2 ? "LORD OF SHADOWS - PHA II" : "LORD OF SHADOWS";
-                bossHpLabel.text = $"{title}  {Mathf.CeilToInt(bossCurrentHp)}/{Mathf.CeilToInt(bossMaxHp)}";
+                bossHpLabel.text = GameLocalization.BossHpBarText(
+                    bossPhase,
+                    Mathf.CeilToInt(bossCurrentHp),
+                    Mathf.CeilToInt(bossMaxHp));
             }
         }
 
@@ -799,7 +811,7 @@ namespace LastSpark.Presentation.Hud
         {
             if (killCounterLabel != null)
             {
-                killCounterLabel.text = $"KILLS {killCount}";
+                killCounterLabel.text = GameLocalization.HudKills(killCount);
             }
         }
 
@@ -918,6 +930,12 @@ namespace LastSpark.Presentation.Hud
                 autoWeaponManager.OnLoadoutChanged += HandleLoadoutChanged;
                 subscribedWeaponManager = autoWeaponManager;
             }
+
+            if (!languageSubscribed)
+            {
+                GameLocalization.OnLanguageChanged += HandleLanguageChanged;
+                languageSubscribed = true;
+            }
         }
 
         private void Unsubscribe()
@@ -943,6 +961,12 @@ namespace LastSpark.Presentation.Hud
             {
                 subscribedWeaponManager.OnLoadoutChanged -= HandleLoadoutChanged;
                 subscribedWeaponManager = null;
+            }
+
+            if (languageSubscribed)
+            {
+                GameLocalization.OnLanguageChanged -= HandleLanguageChanged;
+                languageSubscribed = false;
             }
         }
     }

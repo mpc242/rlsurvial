@@ -1,5 +1,6 @@
 using LastSpark.Core.Lifecycle;
 using LastSpark.Core.State;
+using LastSpark.Foundation.Localization;
 using LastSpark.Presentation.Audio;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -60,11 +61,18 @@ namespace LastSpark.Presentation.Modals
         private Button titlePlayButton;
         private Button titleAudioButton;
         private Label titleAudioLabel;
+        private Button titleLanguageButton;
+        private Label titleLanguageLabel;
+        private Label titleControlsLabel;
+        private Label loadingTitleLabel;
+        private Label loadingTipLabel;
+        private Label pauseHeaderLabel;
         private Button pauseResumeButton;
         private Button pauseRestartButton;
         private Button pauseAudioButton;
         private Button pauseTitleButton;
         private Label pauseAudioLabel;
+        private bool languageSubscribed;
 
         private VisualElement loadingBarFill;
         private Label loadingPercentLabel;
@@ -201,6 +209,12 @@ namespace LastSpark.Presentation.Modals
             titlePlayButton = root.Q<Button>("title-play-button");
             titleAudioButton = root.Q<Button>("title-audio-button");
             titleAudioLabel = root.Q<Label>("title-audio-label");
+            titleLanguageButton = root.Q<Button>("title-lang-button");
+            titleLanguageLabel = root.Q<Label>("title-lang-label");
+            titleControlsLabel = root.Q<Label>("title-controls-label");
+            loadingTitleLabel = root.Q<Label>("loading-title-label");
+            loadingTipLabel = root.Q<Label>("loading-tip-label");
+            pauseHeaderLabel = root.Q<Label>("pause-header-label");
             pauseResumeButton = root.Q<Button>("pause-resume-button");
             pauseRestartButton = root.Q<Button>("pause-restart-button");
             pauseAudioButton = root.Q<Button>("pause-audio-button");
@@ -216,13 +230,14 @@ namespace LastSpark.Presentation.Modals
             if (titleScreenRoot != null) titleScreenRoot.RegisterCallback<PointerDownEvent>(HandleTitleSurfacePointerDown);
             if (titlePlayButton != null) titlePlayButton.clicked += HandleTitlePlayClicked;
             if (titleAudioButton != null) titleAudioButton.clicked += HandleAudioMuteClicked;
+            if (titleLanguageButton != null) titleLanguageButton.clicked += HandleTitleLanguageClicked;
             if (pauseResumeButton != null) pauseResumeButton.clicked += HandlePauseResumeClicked;
             if (pauseRestartButton != null) pauseRestartButton.clicked += HandlePauseRestartClicked;
             if (pauseAudioButton != null) pauseAudioButton.clicked += HandleAudioMuteClicked;
             if (pauseTitleButton != null) pauseTitleButton.clicked += HandlePauseTitleClicked;
 
             ApplyScreenVisibility();
-            RefreshAudioLabels();
+            RefreshLocalizedTexts();
         }
 
         /// <summary>
@@ -233,6 +248,9 @@ namespace LastSpark.Presentation.Modals
 
         /// <summary>Toggles <see cref="IAudioService.SetAudioMuted"/> cleanly from Title screen.</summary>
         public void ClickTitleAudioMute() => HandleAudioMuteClicked();
+
+        /// <summary>Toggles game language between English (default) and Vietnamese from Title screen.</summary>
+        public void ClickTitleLanguageToggle() => HandleTitleLanguageClicked();
 
         /// <summary>Advances the animated loading bar and 3-dot wave deterministically (intended for tests).</summary>
         public void TickLoadingTransition(float unscaledDeltaTime)
@@ -356,6 +374,20 @@ namespace LastSpark.Presentation.Modals
             RefreshAudioLabels();
         }
 
+        private void HandleTitleLanguageClicked()
+        {
+            EnsureAudioService();
+            audioService.UnlockAudioContext();
+            GameLocalization.ToggleLanguage();
+            audioService.PlaySfx(SfxCueId.UiClick);
+            RefreshLocalizedTexts();
+        }
+
+        private void HandleLanguageChanged(GameLanguage _)
+        {
+            RefreshLocalizedTexts();
+        }
+
         private void HandleTitleSurfacePointerDown(PointerDownEvent _)
         {
             EnsureAudioService();
@@ -461,9 +493,33 @@ namespace LastSpark.Presentation.Modals
             }
         }
 
+        private void RefreshLocalizedTexts()
+        {
+            if (titlePlayButton != null) titlePlayButton.text = GameLocalization.TitlePlay;
+            if (titleControlsLabel != null) titleControlsLabel.text = GameLocalization.TitleControlsHint;
+            if (loadingTitleLabel != null) loadingTitleLabel.text = GameLocalization.LoadingTitle;
+            if (loadingTipLabel != null) loadingTipLabel.text = GameLocalization.LoadingTip;
+            if (pauseHeaderLabel != null) pauseHeaderLabel.text = GameLocalization.PauseHeader;
+            if (pauseResumeButton != null) pauseResumeButton.text = GameLocalization.PauseResume;
+            if (pauseRestartButton != null) pauseRestartButton.text = GameLocalization.PauseRestart;
+            if (pauseTitleButton != null) pauseTitleButton.text = GameLocalization.PauseTitleScreen;
+
+            string langText = GameLocalization.LanguageButtonLabel;
+            if (titleLanguageLabel != null)
+            {
+                titleLanguageLabel.text = langText;
+            }
+            else if (titleLanguageButton != null)
+            {
+                titleLanguageButton.text = langText;
+            }
+
+            RefreshAudioLabels();
+        }
+
         private void RefreshAudioLabels()
         {
-            string text = (audioService != null && audioService.IsMuted) ? "AUDIO: OFF" : "AUDIO: ON";
+            string text = GameLocalization.AudioToggle(audioService != null && audioService.IsMuted);
             if (pauseAudioLabel != null)
             {
                 pauseAudioLabel.text = text;
@@ -542,6 +598,12 @@ namespace LastSpark.Presentation.Modals
                 audioService.OnMuteChanged += HandleAudioMuteChanged;
                 subscribedAudioService = audioService;
             }
+
+            if (!languageSubscribed)
+            {
+                GameLocalization.OnLanguageChanged += HandleLanguageChanged;
+                languageSubscribed = true;
+            }
         }
 
         private void Unsubscribe()
@@ -557,6 +619,12 @@ namespace LastSpark.Presentation.Modals
                 subscribedAudioService.OnMuteChanged -= HandleAudioMuteChanged;
                 subscribedAudioService = null;
             }
+
+            if (languageSubscribed)
+            {
+                GameLocalization.OnLanguageChanged -= HandleLanguageChanged;
+                languageSubscribed = false;
+            }
         }
 
         private void RebindButtons()
@@ -565,6 +633,7 @@ namespace LastSpark.Presentation.Modals
             if (titleScreenRoot != null) titleScreenRoot.RegisterCallback<PointerDownEvent>(HandleTitleSurfacePointerDown);
             if (titlePlayButton != null) titlePlayButton.clicked += HandleTitlePlayClicked;
             if (titleAudioButton != null) titleAudioButton.clicked += HandleAudioMuteClicked;
+            if (titleLanguageButton != null) titleLanguageButton.clicked += HandleTitleLanguageClicked;
             if (pauseResumeButton != null) pauseResumeButton.clicked += HandlePauseResumeClicked;
             if (pauseRestartButton != null) pauseRestartButton.clicked += HandlePauseRestartClicked;
             if (pauseAudioButton != null) pauseAudioButton.clicked += HandleAudioMuteClicked;
@@ -576,6 +645,7 @@ namespace LastSpark.Presentation.Modals
             if (titleScreenRoot != null) titleScreenRoot.UnregisterCallback<PointerDownEvent>(HandleTitleSurfacePointerDown);
             if (titlePlayButton != null) titlePlayButton.clicked -= HandleTitlePlayClicked;
             if (titleAudioButton != null) titleAudioButton.clicked -= HandleAudioMuteClicked;
+            if (titleLanguageButton != null) titleLanguageButton.clicked -= HandleTitleLanguageClicked;
             if (pauseResumeButton != null) pauseResumeButton.clicked -= HandlePauseResumeClicked;
             if (pauseRestartButton != null) pauseRestartButton.clicked -= HandlePauseRestartClicked;
             if (pauseAudioButton != null) pauseAudioButton.clicked -= HandleAudioMuteClicked;

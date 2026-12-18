@@ -6,6 +6,7 @@ using LastSpark.Core.Simulation;
 using LastSpark.Core.State;
 using LastSpark.Foundation.Config;
 using LastSpark.Foundation.Events;
+using LastSpark.Foundation.Localization;
 using LastSpark.Foundation.Movement;
 using LastSpark.Foundation.Pooling;
 using UnityEngine;
@@ -40,14 +41,6 @@ namespace LastSpark.Feature.WaveAi
         private const int DeterministicSectorSteps = 36;
         private const int MaxEnemyOrbs = 24;
         private const float TwoPi = Mathf.PI * 2f;
-
-        private const string BossSpeakerName = "CHÚA TỂ BÓNG TỐI";
-        private const string DialogueTier1 = "Ngọn đèn nhỏ bé kia... liệu ngươi cầm cự được bao lâu trong màn đêm của ta?";
-        private const string DialogueTier2 = "Ngươi vẫn còn đứng vững sao? Để xem binh đoàn xương cốt và dơi đêm xé nát ngươi!";
-        private const string DialogueTier3 = "Đừng hòng đứng yên một chỗ! Bóng tối sẽ nuốt chửng mọi kẻ chùn bước!";
-        private const string DialogueTier4 = "Bình minh sẽ không bao giờ tới đâu! Toàn bộ quái vật địa ngục, tràn lên!";
-        private const string DialogueBossSpawn = "Kẻ giữ lửa ngu ngốc... Ta là Chúa Tể Bóng Tối — đích thân ta sẽ dập tắt tàn lửa của ngươi!";
-        private const string DialogueBossPhase2 = "Không thể nào! Ngọn lửa này dám thiêu đốt cả bóng tối?! Hãy nếm thử cơn thịnh nộ thật sự!";
 
         private enum BossPattern
         {
@@ -599,7 +592,7 @@ namespace LastSpark.Feature.WaveAi
             GameEventBus.RaisePaceTierChanged(
                 new PaceTierChangedEvent(currentPaceTier, tierTitle, elapsedSeconds, currentPlayerLevel));
             GameEventBus.RaiseBossDialogue(
-                new BossDialogueEvent(BossSpeakerName, dialogue, 4.5f, isPhase2Enraged: false));
+                new BossDialogueEvent(GameLocalization.BossName, dialogue, 4.5f, isPhase2Enraged: false));
 
             if (clampedSec >= cfg.RunTargetDurationSeconds && !bossSpawned && ResolveFeatureFlags().IsBossModeEnabled)
             {
@@ -701,7 +694,7 @@ namespace LastSpark.Feature.WaveAi
             GameEventBus.RaiseBossPhaseChanged(new BossPhaseChangedEvent(1, activeBoss.CurrentHp, activeBoss.MaxHp));
             GameEventBus.RaiseBossHpChanged(new BossHpChangedEvent(activeBoss.CurrentHp, activeBoss.MaxHp));
             GameEventBus.RaiseBossDialogue(
-                new BossDialogueEvent(BossSpeakerName, DialogueBossSpawn, 4.5f, isPhase2Enraged: false));
+                new BossDialogueEvent(GameLocalization.BossName, GameLocalization.BossSpawnDialogue, 4.5f, isPhase2Enraged: false));
             return true;
         }
 
@@ -737,25 +730,8 @@ namespace LastSpark.Feature.WaveAi
 
         private static void GetPaceTierPresentation(int tier, out string title, out string dialogue)
         {
-            switch (Mathf.Clamp(tier, 1, 4))
-            {
-                case 2:
-                    title = "Mốc 2: Trỗi Dậy";
-                    dialogue = DialogueTier2;
-                    break;
-                case 3:
-                    title = "Mốc 3: Bao Vây";
-                    dialogue = DialogueTier3;
-                    break;
-                case 4:
-                    title = "Mốc 4: Cuồng Nộ";
-                    dialogue = DialogueTier4;
-                    break;
-                default:
-                    title = "Mốc 1: Khởi Đầu";
-                    dialogue = DialogueTier1;
-                    break;
-            }
+            title = GameLocalization.PaceTierTitle(tier);
+            dialogue = GameLocalization.PaceTierDialogue(tier);
         }
 
         /// <summary>
@@ -960,9 +936,9 @@ namespace LastSpark.Feature.WaveAi
             {
                 tier1DialogueSent = true;
                 GameEventBus.RaisePaceTierChanged(
-                    new PaceTierChangedEvent(1, "Mốc 1: Khởi Đầu", elapsedSeconds, currentPlayerLevel));
+                    new PaceTierChangedEvent(1, GameLocalization.PaceTierTitle(1), elapsedSeconds, currentPlayerLevel));
                 GameEventBus.RaiseBossDialogue(
-                    new BossDialogueEvent(BossSpeakerName, DialogueTier1, 4.5f, isPhase2Enraged: false));
+                    new BossDialogueEvent(GameLocalization.BossName, GameLocalization.PaceTierDialogue(1), 4.5f, isPhase2Enraged: false));
             }
 
             EvaluatePaceTierEscalation();
@@ -1232,7 +1208,7 @@ namespace LastSpark.Feature.WaveAi
 
             GameEventBus.RaiseBossPhaseChanged(new BossPhaseChangedEvent(2, activeBoss.CurrentHp, activeBoss.MaxHp));
             GameEventBus.RaiseBossDialogue(
-                new BossDialogueEvent(BossSpeakerName, DialogueBossPhase2, 5.0f, isPhase2Enraged: true));
+                new BossDialogueEvent(GameLocalization.BossName, GameLocalization.BossPhase2Dialogue, 5.0f, isPhase2Enraged: true));
         }
 
         private void ExecuteNextBossPattern()
@@ -1587,7 +1563,7 @@ namespace LastSpark.Feature.WaveAi
                     GameEventBus.RaiseBossPhaseChanged(new BossPhaseChangedEvent(1, scaledHp, scaledHp));
                     GameEventBus.RaiseBossHpChanged(new BossHpChangedEvent(scaledHp, scaledHp));
                     GameEventBus.RaiseBossDialogue(
-                        new BossDialogueEvent(BossSpeakerName, DialogueBossSpawn, 5.0f, isPhase2Enraged: false));
+                        new BossDialogueEvent(GameLocalization.BossName, GameLocalization.BossSpawnDialogue, 5.0f, isPhase2Enraged: false));
                 }
             }
 
@@ -1720,7 +1696,7 @@ namespace LastSpark.Feature.WaveAi
             GameEventBus.RaisePaceTierChanged(
                 new PaceTierChangedEvent(currentPaceTier, tierTitle, elapsedSeconds, currentPlayerLevel));
             GameEventBus.RaiseBossDialogue(
-                new BossDialogueEvent(BossSpeakerName, dialogue, 4.8f, isPhase2Enraged: false));
+                new BossDialogueEvent(GameLocalization.BossName, dialogue, 4.8f, isPhase2Enraged: false));
         }
 
         private void TickAntiCampingAndOrbs(float dt)

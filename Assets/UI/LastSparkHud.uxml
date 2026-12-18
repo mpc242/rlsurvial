@@ -56,7 +56,7 @@
                         <ui:VisualElement name="boss-dialogue-banner" picking-mode="Ignore" class="boss-dialogue-banner">
                             <ui:VisualElement name="boss-dialogue-icon" picking-mode="Ignore" class="boss-dialogue-icon" />
                             <ui:VisualElement picking-mode="Ignore" class="boss-dialogue-content">
-                                <ui:Label name="boss-dialogue-speaker" text="CHÚA TỂ BÓNG TỐI" class="boss-dialogue-speaker" />
+                                <ui:Label name="boss-dialogue-speaker" text="LORD OF SHADOWS" class="boss-dialogue-speaker" />
                                 <ui:Label name="boss-dialogue-text" text="" class="boss-dialogue-text" />
                             </ui:VisualElement>
                         </ui:VisualElement>
@@ -87,8 +87,11 @@
                         <ui:Button name="title-audio-button" class="secondary-button title-audio-btn">
                             <ui:Label name="title-audio-label" text="AUDIO: ON" class="button-inner-label" />
                         </ui:Button>
+                        <ui:Button name="title-lang-button" class="secondary-button title-lang-btn">
+                            <ui:Label name="title-lang-label" text="LANG: EN" class="button-inner-label" />
+                        </ui:Button>
                     </ui:VisualElement>
-                    <ui:Label text="WASD / Arrows: Move  |  Auto-Weapons Fire  |  Surge &lt; 30% HP  |  Esc / P: Pause" class="title-controls" />
+                    <ui:Label name="title-controls-label" text="WASD / Arrows: Move  |  Auto-Weapons Fire  |  Surge &lt; 30% HP  |  Esc / P: Pause" class="title-controls" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
@@ -151,14 +154,14 @@
                             </ui:VisualElement>
                         </ui:Button>
                     </ui:VisualElement>
-                    <ui:Label text="Press [1] [2] [3] or Click a card" class="modal-footnote" />
+                    <ui:Label name="draft-footnote-label" text="Press [1] [2] [3] or Click a card" class="modal-footnote" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
             <!-- Pause Modal -->
             <ui:VisualElement name="pause-modal" class="screen-overlay modal-backdrop">
                 <ui:VisualElement class="modal-panel">
-                    <ui:Label text="PAUSED" class="modal-header" />
+                    <ui:Label name="pause-header-label" text="PAUSED" class="modal-header" />
                     <ui:Button name="pause-resume-button" text="RESUME" class="primary-button" />
                     <ui:Button name="pause-restart-button" text="RESTART" class="secondary-button" />
                     <ui:Button name="pause-audio-button" class="secondary-button">
@@ -178,7 +181,7 @@
                         <ui:Label name="endrun-kills-label" text="KILLS  0" class="stat-row" />
                         <ui:Label name="endrun-clutches-label" text="CLUTCHES  0" class="stat-row stat-row--gold" />
                     </ui:VisualElement>
-                    <ui:Label text="WEAPON DAMAGE BREAKDOWN" class="breakdown-header" />
+                    <ui:Label name="endrun-breakdown-header" text="WEAPON DAMAGE BREAKDOWN" class="breakdown-header" />
                     <ui:VisualElement name="endrun-breakdown-list" class="breakdown-list">
                         <ui:Label name="endrun-weapon-0" text="" class="breakdown-row" />
                         <ui:Label name="endrun-weapon-1" text="" class="breakdown-row" />

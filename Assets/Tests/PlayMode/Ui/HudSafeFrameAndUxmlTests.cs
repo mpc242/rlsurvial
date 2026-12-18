@@ -9,6 +9,7 @@ using LastSpark.Feature.Combat;
 using LastSpark.Feature.Surge;
 using LastSpark.Feature.WaveAi;
 using LastSpark.Foundation.Config;
+using LastSpark.Foundation.Localization;
 using LastSpark.Foundation.Movement;
 using LastSpark.Foundation.Pooling;
 using LastSpark.Presentation.Hud;
@@ -53,6 +54,7 @@ namespace LastSpark.Tests.PlayMode.Ui
             }
 
             loadedScene = default;
+            GameLocalization.ResetStaticState();
             Time.timeScale = 1f;
             yield return null;
         }
@@ -153,8 +155,33 @@ namespace LastSpark.Tests.PlayMode.Ui
             Assert.IsNotNull(root.Q<VisualElement>("title-banner-bg"));
             Button titleAudioBtn = root.Q<Button>("title-audio-button");
             Label titleAudioLbl = root.Q<Label>("title-audio-label");
+            Button titleLangBtn = root.Q<Button>("title-lang-button");
+            Label titleLangLbl = root.Q<Label>("title-lang-label");
+            Button titlePlayBtn = root.Q<Button>("title-play-button");
             Label pauseAudioLbl = root.Q<Label>("pause-audio-label");
             Assert.IsNotNull(titleAudioBtn);
+            Assert.IsNotNull(titleLangBtn, "Language toggle button must exist on Title screen.");
+            Assert.AreEqual("AUDIO: ON", titleAudioLbl.text);
+            Assert.AreEqual("LANG: EN", titleLangLbl.text);
+            Assert.AreEqual("PLAY", titlePlayBtn.text);
+
+            // Language toggle button must sit directly to the right of Audio button
+            yield return null;
+            Assert.Greater(titleLangBtn.worldBound.xMin, titleAudioBtn.worldBound.xMax - 1f,
+                "Language button must be positioned to the right of the Audio button on Title screen.");
+
+            // Toggle language EN -> VI -> EN and verify Title & Pause labels update immediately
+            modalController.ClickTitleLanguageToggle();
+            Assert.AreEqual(GameLanguage.Vietnamese, GameLocalization.CurrentLanguage);
+            Assert.AreEqual("NGÔN NGỮ: VI", titleLangLbl.text);
+            Assert.AreEqual("CHƠI", titlePlayBtn.text);
+            Assert.AreEqual("ÂM THANH: BẬT", titleAudioLbl.text);
+            Assert.AreEqual("ÂM THANH: BẬT", pauseAudioLbl.text);
+
+            modalController.ClickTitleLanguageToggle();
+            Assert.AreEqual(GameLanguage.English, GameLocalization.CurrentLanguage);
+            Assert.AreEqual("LANG: EN", titleLangLbl.text);
+            Assert.AreEqual("PLAY", titlePlayBtn.text);
             Assert.AreEqual("AUDIO: ON", titleAudioLbl.text);
 
             modalController.ClickTitleAudioMute();

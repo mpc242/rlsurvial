@@ -4,6 +4,7 @@ using LastSpark.Core.Lifecycle;
 using LastSpark.Core.Progression;
 using LastSpark.Core.State;
 using LastSpark.Foundation.Input;
+using LastSpark.Foundation.Localization;
 using LastSpark.Presentation.Audio;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -49,7 +50,9 @@ namespace LastSpark.Presentation.Modals
         private readonly EventCallback<FocusInEvent>[] slotFocusInHandlers = new EventCallback<FocusInEvent>[MaxCardSlots];
 
         private Label draftLevelLabel;
+        private Label draftFootnoteLabel;
         private IAudioService audioService;
+        private bool languageSubscribed;
 
         private XpDraftService subscribedDraftService;
         private PlayerInputReader subscribedInputReader;
@@ -163,6 +166,7 @@ namespace LastSpark.Presentation.Modals
             }
 
             draftLevelLabel = root.Q<Label>("draft-level-label");
+            draftFootnoteLabel = root.Q<Label>("draft-footnote-label");
             for (int i = 0; i < MaxCardSlots; i++)
             {
                 cardButtons[i] = root.Q<Button>($"draft-card-{i}");
@@ -298,7 +302,12 @@ namespace LastSpark.Presentation.Modals
         {
             if (draftLevelLabel != null)
             {
-                draftLevelLabel.text = $"LEVEL {presentedLevel} - CHOOSE AN UPGRADE";
+                draftLevelLabel.text = GameLocalization.DraftHeader(presentedLevel);
+            }
+
+            if (draftFootnoteLabel != null)
+            {
+                draftFootnoteLabel.text = GameLocalization.DraftFootnote;
             }
 
             for (int i = 0; i < MaxCardSlots; i++)
@@ -322,12 +331,12 @@ namespace LastSpark.Presentation.Modals
 
                 if (cardTitleLabels[i] != null)
                 {
-                    cardTitleLabels[i].text = card.Title;
+                    cardTitleLabels[i].text = GameLocalization.GetItemDisplayName(card.CardId, card.Title);
                 }
 
                 if (cardDescLabels[i] != null)
                 {
-                    cardDescLabels[i].text = card.Description;
+                    cardDescLabels[i].text = GameLocalization.GetUpgradeDescription(card.CardId, card.NextLevel, card.Description);
                 }
 
                 if (cardKeyLabels[i] != null)
@@ -360,20 +369,25 @@ namespace LastSpark.Presentation.Modals
         {
             if (card.IsFallback)
             {
-                return "FALLBACK";
+                return GameLocalization.DraftBadgeFallback;
             }
 
             if (!card.IsOwned || card.NextLevel <= 1)
             {
-                return "NEW";
+                return GameLocalization.DraftBadgeNew;
             }
 
             if (card.Category == UpgradeSlotCategory.Weapon && card.NextLevel >= card.MaxLevel)
             {
-                return "LV 3 SYNERGY";
+                return GameLocalization.DraftBadgeSynergy;
             }
 
-            return $"LV {card.NextLevel}";
+            return GameLocalization.DraftBadgeLevel(card.NextLevel);
+        }
+
+        private void HandleLanguageChanged(GameLanguage _)
+        {
+            ApplyCardVisuals();
         }
 
         private void EnsureClickHandlersBuilt()
@@ -435,6 +449,12 @@ namespace LastSpark.Presentation.Modals
                 inputReader.OnDraftSlotPressed += HandleDraftHotkeyPressed;
                 subscribedInputReader = inputReader;
             }
+
+            if (!languageSubscribed)
+            {
+                GameLocalization.OnLanguageChanged += HandleLanguageChanged;
+                languageSubscribed = true;
+            }
         }
 
         private void Unsubscribe()
@@ -451,6 +471,12 @@ namespace LastSpark.Presentation.Modals
             {
                 subscribedInputReader.OnDraftSlotPressed -= HandleDraftHotkeyPressed;
                 subscribedInputReader = null;
+            }
+
+            if (languageSubscribed)
+            {
+                GameLocalization.OnLanguageChanged -= HandleLanguageChanged;
+                languageSubscribed = false;
             }
         }
 

@@ -7,6 +7,7 @@ using LastSpark.Feature.Combat;
 using LastSpark.Feature.Surge;
 using LastSpark.Feature.WaveAi;
 using LastSpark.Foundation.Events;
+using LastSpark.Foundation.Localization;
 using LastSpark.Presentation.Audio;
 using LastSpark.Presentation.Hud;
 using UnityEngine;
@@ -73,6 +74,7 @@ namespace LastSpark.Presentation.Modals
         private Label levelLabel;
         private Label killsLabel;
         private Label clutchesLabel;
+        private Label breakdownHeaderLabel;
         private Button playAgainButton;
         private Button returnTitleButton;
 
@@ -80,6 +82,7 @@ namespace LastSpark.Presentation.Modals
         private RunStateManager subscribedStateManager;
         private RunLifecycleController registeredLifecycle;
         private bool busSubscribed;
+        private bool languageSubscribed;
 
         private bool isShown;
         private bool isVictory;
@@ -193,6 +196,7 @@ namespace LastSpark.Presentation.Modals
             levelLabel = root.Q<Label>("endrun-level-label");
             killsLabel = root.Q<Label>("endrun-kills-label");
             clutchesLabel = root.Q<Label>("endrun-clutches-label");
+            breakdownHeaderLabel = root.Q<Label>("endrun-breakdown-header");
             playAgainButton = root.Q<Button>("endrun-play-again-button");
             returnTitleButton = root.Q<Button>("endrun-title-button");
 
@@ -285,7 +289,7 @@ namespace LastSpark.Presentation.Modals
 
             isShown = true;
             isVictory = phase == RunPhase.Victory;
-            outcomeTitle = isVictory ? "DAWN SURVIVED - VICTORY" : "THE SPARK FADED - DEFEAT";
+            outcomeTitle = GameLocalization.EndRunOutcomeTitle(isVictory);
 
             float finalElapsed = waveDirector != null ? waveDirector.ElapsedSeconds : trackedElapsedSeconds;
             float finalTarget = waveDirector != null ? waveDirector.TargetDurationSeconds : trackedTargetSeconds;
@@ -336,11 +340,19 @@ namespace LastSpark.Presentation.Modals
 
         private void ApplySummaryVisuals()
         {
+            if (isShown)
+            {
+                outcomeTitle = GameLocalization.EndRunOutcomeTitle(isVictory);
+            }
+
             if (titleLabel != null) titleLabel.text = outcomeTitle;
-            if (timeLabel != null) timeLabel.text = $"TIME  {survivalTimeFormatted}";
-            if (levelLabel != null) levelLabel.text = $"LEVEL  {levelReached}";
-            if (killsLabel != null) killsLabel.text = $"KILLS  {killCount}";
-            if (clutchesLabel != null) clutchesLabel.text = $"CLUTCHES  {totalClutchesCount}";
+            if (timeLabel != null) timeLabel.text = GameLocalization.EndRunTime(survivalTimeFormatted);
+            if (levelLabel != null) levelLabel.text = GameLocalization.EndRunLevel(levelReached);
+            if (killsLabel != null) killsLabel.text = GameLocalization.EndRunKills(killCount);
+            if (clutchesLabel != null) clutchesLabel.text = GameLocalization.EndRunClutches(totalClutchesCount);
+            if (breakdownHeaderLabel != null) breakdownHeaderLabel.text = GameLocalization.EndRunBreakdownHeader;
+            if (playAgainButton != null) playAgainButton.text = GameLocalization.EndRunPlayAgain;
+            if (returnTitleButton != null) returnTitleButton.text = GameLocalization.EndRunTitleButton;
 
             for (int i = 0; i < MaxWeaponBreakdownRows; i++)
             {
@@ -352,8 +364,13 @@ namespace LastSpark.Presentation.Modals
                 WeaponDamageSummaryEntry entry = breakdownEntries[i];
                 breakdownLabels[i].text = string.IsNullOrEmpty(entry.WeaponId)
                     ? string.Empty
-                    : $"{entry.DisplayName}: {entry.TotalDamage}";
+                    : $"{GameLocalization.GetItemDisplayName(entry.WeaponId, entry.DisplayName)}: {entry.TotalDamage}";
             }
+        }
+
+        private void HandleLanguageChanged(GameLanguage _)
+        {
+            ApplySummaryVisuals();
         }
 
         private void ResolveDependencies()
@@ -394,6 +411,12 @@ namespace LastSpark.Presentation.Modals
                 GameEventBus.OnRunReset += HandleRunResetEvent;
                 busSubscribed = true;
             }
+
+            if (!languageSubscribed)
+            {
+                GameLocalization.OnLanguageChanged += HandleLanguageChanged;
+                languageSubscribed = true;
+            }
         }
 
         private void Unsubscribe()
@@ -410,6 +433,12 @@ namespace LastSpark.Presentation.Modals
                 GameEventBus.OnWaveClockUpdated -= HandleWaveClockUpdated;
                 GameEventBus.OnRunReset -= HandleRunResetEvent;
                 busSubscribed = false;
+            }
+
+            if (languageSubscribed)
+            {
+                GameLocalization.OnLanguageChanged -= HandleLanguageChanged;
+                languageSubscribed = false;
             }
         }
 
